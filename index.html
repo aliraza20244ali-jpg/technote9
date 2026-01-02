@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TECHNOTE – Personal Study & Software Hub</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#111827;
+      --accent:#38bdf8;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto;
+      background:linear-gradient(135deg,#020617,#0f172a);
+      color:var(--text);
+    }
+    header{
+      padding:40px 20px;
+      text-align:center;
+    }
+    header h1{
+      font-size:2.5rem;
+      margin:0;
+      letter-spacing:2px;
+    }
+    header p{color:var(--muted)}nav{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:10px;
+}
+nav button{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  color:var(--text);
+  padding:10px 16px;
+  border-radius:12px;
+  cursor:pointer;
+}
+nav button:hover{background:rgba(56,189,248,0.2)}
+
+.container{max-width:1100px;margin:auto;padding:20px}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:20px;
+}
+.card{
+  background:rgba(17,24,39,0.9);
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+  backdrop-filter:blur(10px);
+}
+.card h3{margin-top:0;color:var(--accent)}
+
+textarea,input{
+  width:100%;
+  background:#020617;
+  color:var(--text);
+  border:1px solid #1f2937;
+  border-radius:10px;
+  padding:10px;
+  margin-bottom:10px;
+}
+.btn{
+  background:var(--accent);
+  color:#020617;
+  border:none;
+  padding:10px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.item{border-bottom:1px dashed #374151;padding:6px 0}
+.del{float:right;color:#f87171;cursor:pointer}
+
+footer{
+  text-align:center;
+  padding:30px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+  </style>
+</head>
+<body><header>
+  <h1>TECHNOTE</h1>
+  <p>Personal Study • Software • Data Vault (Ad‑Free)</p>
+</header><nav>
+  <button onclick="show('notes')">Notes</button>
+  <button onclick="show('software')">Software</button>
+  <button onclick="show('links')">Links</button>
+</nav><div class="container">  <div id="notes" class="section">
+    <div class="card">
+      <h3>📝 Study / Personal Notes</h3>
+      <textarea id="notesInput" placeholder="Write your study notes here..."></textarea>
+      <button class="btn" onclick="save('notes')">Save</button>
+      <div id="notesList"></div>
+    </div>
+  </div>  <div id="software" class="section" style="display:none">
+    <div class="card">
+      <h3>💾 Software (ZIP / EXE Links)</h3>
+      <input id="softwareInput" placeholder="Paste software download link" />
+      <button class="btn" onclick="save('software')">Save</button>
+      <div id="softwareList"></div>
+    </div>
+  </div>  <div id="links" class="section" style="display:none">
+    <div class="card">
+      <h3>🔗 Useful Links</h3>
+      <input id="linksInput" placeholder="Paste any useful link" />
+      <button class="btn" onclick="save('links')">Save</button>
+      <div id="linksList"></div>
+    </div>
+  </div></div><footer>
+  TECHNOTE © Personal Use • Free • No Ads • Works Offline & Online
+</footer><script>
+  function show(id){
+    document.querySelectorAll('.section').forEach(s=>s.style.display='none');
+    document.getElementById(id).style.display='block';
+  }
+
+  function save(type){
+    let input=document.getElementById(type+'Input');
+    if(!input.value.trim())return;
+    let data=JSON.parse(localStorage.getItem(type)||'[]');
+    data.push(input.value);
+    localStorage.setItem(type,JSON.stringify(data));
+    input.value='';
+    load(type);
+  }
+
+  function load(type){
+    let list=document.getElementById(type+'List');
+    list.innerHTML='';
+    let data=JSON.parse(localStorage.getItem(type)||'[]');
+    data.forEach((d,i)=>{
+      let div=document.createElement('div');
+      div.className='item';
+      div.innerHTML=`${d} <span class='del' onclick="del('${type}',${i})">✖</span>`;
+      list.appendChild(div);
+    });
+  }
+
+  function del(type,i){
+    let data=JSON.parse(localStorage.getItem(type)||'[]');
+    data.splice(i,1);
+    localStorage.setItem(type,JSON.stringify(data));
+    load(type);
+  }
+
+  ['notes','software','links'].forEach(load);
+</script></body>
+</html>
